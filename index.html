@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist Narthiac — Maison de Famille</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement des polices Inter & Fraunces -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Fraunces', 'serif'],
+                    },
+                    colors: {
+                        pierre: {
+                            50: '#FAF8F5',
+                            100: '#F3EFE6',
+                            200: '#E6DEC8',
+                            300: '#D4C5A3',
+                            800: '#4A4235',
+                            900: '#2E2921',
+                        },
+                        chene: {
+                            500: '#A67C52',
+                            600: '#8C6239',
+                            700: '#704B28',
+                        },
+                        sauge: {
+                            50: '#F2F6F3',
+                            100: '#E1ECE4',
+                            200: '#C5DBC9',
+                            500: '#5C836B',
+                            600: '#466954',
+                            700: '#355140',
+                        },
+                        piscine: {
+                            50: '#EFF8FB',
+                            100: '#D7EEF6',
+                            200: '#B2DFEE',
+                            500: '#2B8EAD',
+                            600: '#1F728C',
+                            700: '#18596E',
+                        },
+                        terracotta: {
+                            50: '#FDF5F2',
+                            100: '#FAE6DF',
+                            200: '#F4C8B9',
+                            500: '#C86D51',
+                            600: '#B3593E',
+                            700: '#8F442E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F7F5F0;
+            color: #2E2921;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .task-card {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .task-card.completed {
+            background-color: #F4F7F5;
+            border-color: #C5DBC9;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .badge-done {
+            animation: pulse-soft 0.4s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sauge-100 selection:text-sauge-700">
+
+    <!-- EN-TÊTE CHALEUREUX & FIXE -->
+    <header class="bg-pierre-100 border-b border-pierre-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <!-- Identité -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-chene-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-serif text-xl sm:text-2xl font-bold text-pierre-900 leading-tight">Checklist Narthiac</h1>
+                        <p class="text-xs text-pierre-800/80 font-medium">Notice familiale • Ouverture & Fermeture</p>
+                    </div>
+                </div>
+
+                <!-- Boutons d'actions rapides -->
+                <div class="flex items-center gap-2">
+                    <button onclick="openBackupModal()" class="flex items-center gap-1.5 bg-white hover:bg-pierre-50 active:scale-95 text-pierre-900 border border-pierre-300 font-semibold px-3 py-2.5 rounded-xl shadow-2xs transition text-xs sm:text-sm" title="Sauvegarder ou partager la checklist">
+                        <svg class="w-4 h-4 text-chene-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                        </svg>
+                        <span class="hidden md:inline">Partager / Sauvegarde</span>
+                    </button>
+                    <button onclick="openCodesModal()" class="flex items-center gap-1.5 bg-chene-600 hover:bg-chene-700 active:scale-95 text-white font-semibold px-3 py-2.5 rounded-xl shadow-xs transition text-xs sm:text-sm">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                        </svg>
+                        <span>Clés & Repères</span>
+                    </button>
+                    <button onclick="openTaskFormModal()" class="flex items-center gap-1.5 bg-sauge-600 hover:bg-sauge-700 active:scale-95 text-white font-semibold px-3 py-2.5 rounded-xl shadow-xs transition text-xs sm:text-sm">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span class="hidden sm:inline">Ajouter une action</span>
+                        <span class="sm:hidden">Ajouter</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-4 sm:py-5 space-y-4 sm:space-y-5">
+
+        <!-- ENCART MÉMO RAPIDE TOUJOURS VISIBLE : CODES CADENAS -->
+        <section class="bg-chene-700 text-white rounded-2xl px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wide text-pierre-100">
+                <span>🔐 Codes Cadenas :</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button onclick="copyCode('190', 'Portail')" class="bg-white/15 hover:bg-white/25 active:scale-95 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="Cliquer pour copier">
+                    <span class="text-pierre-200">Portail :</span>
+                    <span class="font-mono font-extrabold text-base tracking-wider">190</span>
+                </button>
+                <button onclick="copyCode('1908', 'Citerne')" class="bg-white/15 hover:bg-white/25 active:scale-95 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="Cliquer pour copier">
+                    <span class="text-pierre-200">Citerne :</span>
+                    <span class="font-mono font-extrabold text-base tracking-wider">1908</span>
+                </button>
+                <button onclick="copyCode('3973', 'Pool House')" class="bg-white/15 hover:bg-white/25 active:scale-95 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="Cliquer pour copier">
+                    <span class="text-pierre-200">Pool house :</span>
+                    <span class="font-mono font-extrabold text-base tracking-wider">3973</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SÉLECTEUR PRINCIPAL : ARRIVÉE vs DÉPART -->
+        <section class="bg-white rounded-2xl p-2 shadow-xs border border-pierre-200 grid grid-cols-2 gap-2">
+            <button id="btn-mode-arrivee" onclick="setMode('arrivee')" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base transition">
+                <span class="text-xl">☀️</span>
+                <span>Arrivée (Ouverture)</span>
+            </button>
+            <button id="btn-mode-depart" onclick="setMode('depart')" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base transition">
+                <span class="text-xl">🔒</span>
+                <span>Départ (Fermeture)</span>
+            </button>
+        </section>
+
+        <!-- BARRE DE PROGRESSION & FILTRE "ACTIONS RESTANTES" -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-pierre-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 id="progress-title" class="font-serif text-lg font-bold text-pierre-900">Progression de l'ouverture</h2>
+                    <p id="progress-subtitle" class="text-sm text-pierre-800/80">0 sur 0 actions effectuées</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="progress-percent" class="text-lg font-extrabold px-3 py-1 rounded-xl bg-sauge-100 text-sauge-700">0%</span>
+                    <button onclick="openResetConfirm()" class="text-xs sm:text-sm font-semibold text-pierre-800 hover:text-red-700 bg-pierre-100 hover:bg-red-50 px-3 py-2.5 rounded-xl border border-pierre-200 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>Tout réinitialiser (Nouveau séjour)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Jauge visuelle -->
+            <div class="w-full h-3.5 bg-pierre-100 rounded-full overflow-hidden border border-pierre-200/70">
+                <div id="progress-bar" class="h-full bg-sauge-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- Bouton filtre rapide "Voir uniquement les actions restantes" + autres états -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="filter-todo" onclick="toggleTodoOnly()" class="px-4 py-2.5 rounded-xl text-sm font-bold transition border flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span>Voir uniquement les actions restantes (<span id="count-todo">0</span>)</span>
+                </button>
+                <button id="filter-all" onclick="setStatusFilter('all')" class="px-3.5 py-2.5 rounded-xl text-sm font-semibold transition border">
+                    Toutes (<span id="count-all">0</span>)
+                </button>
+                <button id="filter-done" onclick="setStatusFilter('done')" class="px-3.5 py-2.5 rounded-xl text-sm font-semibold transition border flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sauge-600"></span>
+                    <span>Terminées (<span id="count-done">0</span>)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- NAVIGATION PAR BÂTIMENTS / ZONES (COMPACTE : ICÔNE + NOM SUR LA MÊME LIGNE) -->
+        <section class="bg-white rounded-2xl p-3 sm:p-3.5 shadow-xs border border-pierre-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-pierre-800/80">Bâtiments & Zones (9 zones)</span>
+                <button id="btn-zone-all" onclick="setZoneFilter('all')" class="px-3 py-1 rounded-xl text-xs font-bold transition border cursor-pointer">
+                    📋 Tout voir (9 zones)
+                </button>
+            </div>
+            <div id="zone-tabs" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1.5 sm:gap-2">
+                <!-- Généré dynamiquement en JS : icône + nom sur une même ligne -->
+            </div>
+        </section>
+
+        <!-- LISTE DES 9 BÂTIMENTS, LEURS ACTIONS ET LEUR COMMENTAIRE FINAL -->
+        <div id="checklist-container" class="space-y-7 pb-12">
+            <!-- Généré dynamiquement en JS -->
+        </div>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="bg-pierre-100 border-t border-pierre-200 py-4 px-4 text-center text-xs text-pierre-800/70">
+        <p>Maison de Narthiac • Sauvegarde automatique sur cet appareil • Notice V1 complète avec schémas techniques</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 1 : CLÉS & REPÈRES DE LA NOTICE                                -->
+    <!-- ===================================================================== -->
+    <div id="modal-codes" class="fixed inset-0 z-50 hidden items-center justify-center bg-pierre-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-pierre-200 overflow-hidden">
+            <div class="bg-chene-600 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🗝️</span>
+                    <h3 class="font-serif text-xl font-bold">Codes, Clés & Repères</h3>
+                </div>
+                <button onclick="closeModal('modal-codes')" class="p-2 rounded-xl hover:bg-white/20 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <!-- Grille des 3 cadenas -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-pierre-50 border border-pierre-200 rounded-2xl p-3.5 text-center">
+                        <div class="text-xs font-bold uppercase tracking-wider text-pierre-800/70 mb-1">Cadenas Portail</div>
+                        <div class="text-2xl font-extrabold text-chene-700 tracking-widest font-mono">190</div>
+                        <button onclick="copyCode('190', 'Portail')" class="mt-2 text-xs font-semibold text-chene-600 hover:underline">Copier</button>
+                    </div>
+                    <div class="bg-pierre-50 border border-pierre-200 rounded-2xl p-3.5 text-center">
+                        <div class="text-xs font-bold uppercase tracking-wider text-pierre-800/70 mb-1">Cadenas Citerne</div>
+                        <div class="text-2xl font-extrabold text-chene-700 tracking-widest font-mono">1908</div>
+                        <button onclick="copyCode('1908', 'Citerne')" class="mt-2 text-xs font-semibold text-chene-600 hover:underline">Copier</button>
+                    </div>
+                    <div class="bg-pierre-50 border border-pierre-200 rounded-2xl p-3.5 text-center">
+                        <div class="text-xs font-bold uppercase tracking-wider text-pierre-800/70 mb-1">Pool House</div>
+                        <div class="text-2xl font-extrabold text-chene-700 tracking-widest font-mono">3973</div>
+                        <button onclick="copyCode('3973', 'Pool House')" class="mt-2 text-xs font-semibold text-chene-600 hover:underline">Copier</button>
+                    </div>
+                </div>
+
+                <!-- Emplacements des clefs -->
+                <div class="bg-sauge-50 border border-sauge-200 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-bold text-sauge-700 flex items-center gap-2">
+                        <span>🔑</span> Emplacement des Clefs
+                    </h4>
+                    <ul class="text-sm text-pierre-900 space-y-1.5 list-disc pl-5">
+                        <li><strong>Double des clefs maison :</strong> dans la Pool House, <em>au-dessus de la dernière poutre côté filtre piscine</em>.</li>
+                        <li><strong>Clef du volet piscine (Abriblue) :</strong> posée sur le meuble à l'entrée de la Pool House (toujours la retirer après usage).</li>
+                    </ul>
+                </div>
+
+                <!-- Rappels de sécurité express -->
+                <div class="bg-piscine-50 border border-piscine-200 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-bold text-piscine-700 flex items-center gap-2">
+                        <span>💡</span> Horaires & Repères techniques
+                    </h4>
+                    <ul class="text-sm text-pierre-900 space-y-1.5 list-disc pl-5">
+                        <li><strong>Filtration piscine :</strong> automatique de 8h00 à 21h00 (horloge Hydro Sud).</li>
+                        <li><strong>Robot Zébulon :</strong> automatique de 19h00 à 21h00.</li>
+                        <li><strong>Électrolyseur Caron/Innowater :</strong> 50% (ou 70%) volet ouvert / 10% volet fermé.</li>
+                        <li><strong>Pompe citerne :</strong> interrupteur extérieur sous le toit, <em>le plus à droite</em> (celui de gauche commande le spot).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 2 : AJOUTER / MODIFIER UNE ACTION DANS UN BÂTIMENT             -->
+    <!-- ===================================================================== -->
+    <div id="modal-task-form" class="fixed inset-0 z-50 hidden items-center justify-center bg-pierre-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-pierre-200 overflow-hidden">
+            <div class="bg-sauge-600 text-white px-6 py-4 flex items-center justify-between">
+                <h3 id="task-form-modal-title" class="font-serif text-xl font-bold">+ Ajouter une action</h3>
+                <button onclick="closeModal('modal-task-form')" class="p-2 rounded-xl hover:bg-white/20 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="form-task" onsubmit="handleSaveTaskForm(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="edit-task-id" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-pierre-800 mb-1">Moment du séjour</label>
+                        <select id="task-form-mode" required class="w-full rounded-xl border border-pierre-300 bg-pierre-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sauge-500">
+                            <option value="arrivee">☀️ Arrivée (Ouverture)</option>
+                            <option value="depart">🔒 Départ (Fermeture)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-pierre-800 mb-1">Bâtiment / Zone</label>
+                        <select id="task-form-zone" required class="w-full rounded-xl border border-pierre-300 bg-pierre-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sauge-500">
+                            <option value="maison">🏠 Maison</option>
+                            <option value="piscine">🏊 Piscine</option>
+                            <option value="poolhouse">🛖 Pool House</option>
+                            <option value="bergerie">🐑 Borgerie</option>
+                            <option value="citerne">💧 Citerne</option>
+                            <option value="grange">🚜 Grange</option>
+                            <option value="bbq">🔥 Zone BBQ</option>
+                            <option value="cuisine_ete">🍳 Cuisine d'été</option>
+                            <option value="exterieurs">🌳 Extérieurs</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-pierre-800 mb-1">Titre de l'action *</label>
+                    <input type="text" id="task-form-title" required placeholder="Ex: Vérifier le niveau de sel, Rentrer les coussins..." class="w-full rounded-xl border border-pierre-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sauge-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-pierre-800 mb-1">Précisions / Consignes (optionnel)</label>
+                    <textarea id="task-form-desc" rows="3" placeholder="Expliquez simplement comment faire pour toute la famille..." class="w-full rounded-xl border border-pierre-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sauge-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-pierre-800 mb-1">Photo illustrative (appareil photo ou galerie)</label>
+                    <label class="flex flex-col items-center justify-center w-full min-h-[110px] border-2 border-dashed border-pierre-300 rounded-2xl cursor-pointer bg-pierre-50 hover:bg-pierre-100 transition p-3">
+                        <div id="task-form-photo-preview" class="flex flex-col items-center justify-center text-center">
+                            <svg class="w-7 h-7 text-chene-600 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span class="text-xs font-semibold text-pierre-800">Prendre une photo ou choisir dans la galerie</span>
+                        </div>
+                        <input id="task-form-photo-input" type="file" accept="image/*" class="hidden" onchange="previewTaskFormPhoto(event)">
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-task-form')" class="px-4 py-2.5 rounded-xl font-semibold text-sm text-pierre-800 bg-pierre-100 hover:bg-pierre-200 transition">Annuler</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-sauge-600 hover:bg-sauge-700 shadow-xs transition">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 3 : ZOOM PHOTO & REMPLACEMENT PHOTO                            -->
+    <!-- ===================================================================== -->
+    <div id="modal-photo" class="fixed inset-0 z-50 hidden items-center justify-center bg-pierre-900/80 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden border border-pierre-200">
+            <div class="px-5 py-3.5 bg-pierre-100 border-b border-pierre-200 flex items-center justify-between">
+                <h4 id="photo-modal-title" class="font-serif font-bold text-pierre-900 truncate pr-2">Illustration de l'action</h4>
+                <button onclick="closeModal('modal-photo')" class="p-1.5 rounded-xl hover:bg-pierre-200 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4 bg-pierre-50 flex flex-col items-center justify-center min-h-[250px] max-h-[65vh] overflow-auto">
+                <img id="photo-modal-img" src="" alt="Aperçu" class="max-h-[54vh] w-auto rounded-2xl object-contain shadow-xs border border-pierre-200 bg-white">
+                <p id="photo-modal-caption" class="mt-2.5 text-xs text-pierre-800/80 text-center max-w-md"></p>
+            </div>
+            <div class="p-4 bg-white border-t border-pierre-200 flex flex-wrap items-center justify-between gap-2">
+                <label class="flex items-center gap-2 cursor-pointer bg-chene-600 hover:bg-chene-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    </svg>
+                    <span>Remplacer par une photo personnelle</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="replaceTaskPhoto(event)">
+                </label>
+                <button onclick="closeModal('modal-photo')" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-pierre-100 hover:bg-pierre-200 text-pierre-800 transition">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 4 : CONFIRMATION RÉINITIALISATION                              -->
+    <!-- ===================================================================== -->
+    <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-pierre-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-pierre-200 space-y-4 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-2xl">🔄</div>
+            <h3 class="font-serif text-xl font-bold text-pierre-900">Tout réinitialiser (Nouveau séjour) ?</h3>
+            <p id="reset-modal-desc" class="text-sm text-pierre-800/80">Toutes les cases cochées de la liste en cours seront remises à zéro. Vos actions ajoutées, vos photos et les commentaires des bâtiments sont intégralement conservés.</p>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button onclick="closeModal('modal-reset')" class="flex-1 py-2.5 px-4 rounded-xl font-semibold text-sm bg-pierre-100 hover:bg-pierre-200 text-pierre-800 transition">Annuler</button>
+                <button onclick="confirmResetCurrentMode()" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-chene-600 hover:bg-chene-700 text-white shadow-xs transition">Oui, réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 5 : CONFIRMATION SUPPRESSION ACTION PERSONNALISÉE              -->
+    <!-- ===================================================================== -->
+    <div id="modal-delete" class="fixed inset-0 z-50 hidden items-center justify-center bg-pierre-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-pierre-200 space-y-4 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center mx-auto text-2xl">🗑️</div>
+            <h3 class="font-serif text-xl font-bold text-pierre-900">Supprimer cette action ?</h3>
+            <p class="text-sm text-pierre-800/80">Cette action ajoutée sera retirée de la checklist.</p>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button onclick="closeModal('modal-delete')" class="flex-1 py-2.5 px-4 rounded-xl font-semibold text-sm bg-pierre-100 hover:bg-pierre-200 text-pierre-800 transition">Annuler</button>
+                <button onclick="confirmDeleteTask()" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-red-600 hover:bg-red-700 text-white shadow-xs transition">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 6 : EXPORT / IMPORT SAUVEGARDE JSON FAMILIALE                  -->
+    <!-- ===================================================================== -->
+    <div id="modal-backup" class="fixed inset-0 z-50 hidden items-center justify-center bg-pierre-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-pierre-200">
+            <div class="bg-pierre-100 px-6 py-4 border-b border-pierre-200 flex items-center justify-between">
+                <h3 class="font-serif text-lg font-bold text-pierre-900">Partager ou Sauvegarder (JSON)</h3>
+                <button onclick="closeModal('modal-backup')" class="p-1.5 rounded-xl hover:bg-pierre-200 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-sm text-pierre-800/85">
+                    Exportez la configuration complète (actions ajoutées, photos personnelles et commentaires de chaque bâtiment) pour l'envoyer à un autre membre de la famille.
+                </p>
+                <button onclick="exportBackupJSON()" class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-chene-600 hover:bg-chene-700 text-white shadow-xs transition flex items-center justify-center gap-2">
+                    <span>⬇️ Télécharger le fichier de sauvegarde (.json)</span>
+                </button>
+                <div class="border-t border-pierre-200 pt-4">
+                    <label class="w-full py-3 px-4 rounded-xl font-semibold text-sm bg-pierre-100 hover:bg-pierre-200 text-pierre-900 border border-pierre-300 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>⬆️ Importer un fichier reçu (.json)</span>
+                        <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-pierre-900 text-white text-sm font-medium px-5 py-3 rounded-2xl shadow-xl items-center gap-2">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">Action enregistrée</span>
+    </div>
+
+    <!-- SCRIPT APPLICATIF COMPLET -->
+    <script>
+        /**
+         * 1. SCHÉMAS TECHNIQUES & VISUELS ILLUSTRATIFS DE LA NOTICE (SVG DATA URI)
+         */
+        function svgToDataUri(svgString) {
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
+        }
+
+        const ILLUSTRATIONS = {
+            vannes_eau_cave: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#EAE4D7"/>
+                    <rect x="20" y="95" width="320" height="26" rx="6" fill="#94A3B8"/>
+                    <!-- Robinet Bleu -->
+                    <circle cx="115" cy="108" r="26" fill="#0284C7" stroke="#0369A1" stroke-width="4"/>
+                    <rect x="108" y="62" width="14" height="32" rx="4" fill="#0284C7"/>
+                    <rect x="85" y="54" width="60" height="12" rx="6" fill="#0369A1"/>
+                    <text x="115" y="156" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0369A1" text-anchor="middle">1. Robinet BLEU</text>
+                    <!-- Vanne Rouge -->
+                    <circle cx="245" cy="108" r="26" fill="#DC2626" stroke="#991B1B" stroke-width="4"/>
+                    <rect x="238" y="62" width="14" height="32" rx="4" fill="#DC2626"/>
+                    <rect x="215" y="54" width="60" height="12" rx="6" fill="#991B1B"/>
+                    <text x="245" y="156" font-family="sans-serif" font-size="13" font-weight="bold" fill="#991B1B" text-anchor="middle">2. Vanne ROUGE (Doucement)</text>
+                    <text x="180" y="28" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2E2921" text-anchor="middle">ARRIVÉE D'EAU — FOND DE LA CAVE</text>
+                </svg>
+            `),
+            thermostat_mural: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#F3EFE6"/>
+                    <rect x="95" y="25" width="170" height="170" rx="22" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4"/>
+                    <rect x="115" y="45" width="130" height="65" rx="10" fill="#1E293B"/>
+                    <text x="180" y="72" font-family="sans-serif" font-size="12" font-weight="bold" fill="#38BDF8" text-anchor="middle">EAU CHAUDE</text>
+                    <text x="180" y="94" font-family="sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">MARCHE / ARRÊT</text>
+                    <circle cx="180" cy="150" r="24" fill="#E2E8F0" stroke="#94A3B8" stroke-width="3"/>
+                    <circle cx="132" cy="150" r="12" fill="#F1F5F9" stroke="#94A3B8" stroke-width="2"/>
+                    <text x="132" y="154" font-family="sans-serif" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">1</text>
+                    <text x="180" y="210" font-family="sans-serif" font-size="12" font-weight="bold" fill="#4A4235" text-anchor="middle">Thermostat mural (droite escalier)</text>
+                </svg>
+            `),
+            camera_multiprise: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#FAF8F5"/>
+                    <!-- Prise murale -->
+                    <rect x="45" y="65" width="75" height="75" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/>
+                    <circle cx="82" cy="102" r="22" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+                    <circle cx="74" cy="102" r="4" fill="#334155"/>
+                    <circle cx="90" cy="102" r="4" fill="#334155"/>
+                    <text x="82" y="162" font-family="sans-serif" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">Prise Murale</text>
+                    <!-- Flèche échange -->
+                    <path d="M135 95 H215 M202 83 L216 95 L202 107" stroke="#A67C52" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M215 115 H135 M148 103 L134 115 L148 127" stroke="#2B8EAD" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <!-- Caméra / Multiprise -->
+                    <rect x="230" y="55" width="90" height="42" rx="10" fill="#1E293B"/>
+                    <circle cx="275" cy="76" r="11" fill="#38BDF8"/>
+                    <text x="275" y="112" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1E293B" text-anchor="middle">Caméra (Départ)</text>
+                    <rect x="230" y="128" width="90" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5"/>
+                    <text x="275" y="148" font-family="sans-serif" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">Multiprise (Été)</text>
+                </svg>
+            `),
+            gaz_detendeur: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#FDF5F2"/>
+                    <rect x="115" y="75" width="130" height="125" rx="35" fill="#2563EB"/>
+                    <rect x="155" y="45" width="50" height="35" rx="8" fill="#94A3B8"/>
+                    <circle cx="180" cy="40" r="14" fill="#DC2626"/>
+                    <rect x="205" y="48" width="55" height="24" rx="6" fill="#CBD5E1"/>
+                    <circle cx="242" cy="44" r="7" fill="#16A34A"/>
+                    <text x="180" y="25" font-family="sans-serif" font-size="13" font-weight="bold" fill="#8F442E" text-anchor="middle">ROBINET GAZ &amp; BOUTON DÉTENDEUR</text>
+                    <text x="180" y="145" font-family="sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">GAZ</text>
+                </svg>
+            `),
+            volet_abriblue: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#EFF8FB"/>
+                    <rect x="35" y="45" width="290" height="115" rx="14" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>
+                    <line x1="35" y1="68" x2="325" y2="68" stroke="#E0F2FE" stroke-width="3"/>
+                    <line x1="35" y1="91" x2="325" y2="91" stroke="#E0F2FE" stroke-width="3"/>
+                    <line x1="35" y1="114" x2="325" y2="114" stroke="#E0F2FE" stroke-width="3"/>
+                    <line x1="35" y1="137" x2="325" y2="137" stroke="#E0F2FE" stroke-width="3"/>
+                    <!-- 7 clips -->
+                    <rect x="52" y="152" width="14" height="16" rx="3" fill="#DC2626"/>
+                    <rect x="92" y="152" width="14" height="16" rx="3" fill="#DC2626"/>
+                    <rect x="132" y="152" width="14" height="16" rx="3" fill="#DC2626"/>
+                    <rect x="173" y="152" width="14" height="16" rx="3" fill="#DC2626"/>
+                    <rect x="214" y="152" width="14" height="16" rx="3" fill="#DC2626"/>
+                    <rect x="254" y="152" width="14" height="16" rx="3" fill="#DC2626"/>
+                    <rect x="294" y="152" width="14" height="16" rx="3" fill="#DC2626"/>
+                    <text x="180" y="28" font-family="sans-serif" font-size="14" font-weight="bold" fill="#18596E" text-anchor="middle">VOLET ABRIBLUE • 7 ATTACHES + CLÉ</text>
+                    <text x="180" y="195" font-family="sans-serif" font-size="12" font-weight="bold" fill="#991B1B" text-anchor="middle">Toujours retirer la clé après manœuvre</text>
+                </svg>
+            `),
+            coffret_filtration_hydrosud: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#E2E8F0"/>
+                    <rect x="55" y="18" width="250" height="184" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3"/>
+                    <circle cx="135" cy="95" r="46" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+                    <circle cx="135" cy="95" r="32" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+                    <path d="M135 63 A32 32 0 1 1 112 118" stroke="#0284C7" stroke-width="6" fill="none"/>
+                    <text x="135" y="99" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="middle">8h - 21h</text>
+                    <rect x="205" y="65" width="75" height="60" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+                    <text x="242" y="88" font-family="sans-serif" font-size="10" font-weight="bold" fill="#1D4ED8" text-anchor="middle">FILTRATION</text>
+                    <circle cx="242" cy="108" r="10" fill="#16A34A"/>
+                    <text x="180" y="172" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0284C7" text-anchor="middle">HYDRO SUD • AUTOMATIQUE</text>
+                </svg>
+            `),
+            electrolyseur_innowater: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#F1F5F9"/>
+                    <rect x="65" y="22" width="230" height="176" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+                    <text x="90" y="155" transform="rotate(-90 90 155)" font-family="sans-serif" font-size="18" font-weight="bold" fill="#334155">innowater</text>
+                    <rect x="135" y="42" width="135" height="44" rx="6" fill="#1D4ED8"/>
+                    <text x="202" y="61" font-family="monospace" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Production: 50%</text>
+                    <text x="202" y="77" font-family="monospace" font-size="11" fill="#BAE6FD" text-anchor="middle">Fermé: 10% | Sal: OK</text>
+                    <rect x="145" y="102" width="34" height="28" rx="6" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
+                    <text x="162" y="121" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="middle">▲</text>
+                    <rect x="145" y="140" width="34" height="28" rx="6" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
+                    <text x="162" y="159" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="middle">▼</text>
+                    <rect x="215" y="140" width="42" height="28" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+                    <text x="236" y="159" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1D4ED8" text-anchor="middle">OK</text>
+                </svg>
+            `),
+            manometre_purge_filtre: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#F3EFE6"/>
+                    <ellipse cx="180" cy="195" rx="115" ry="25" fill="#D6C7B2"/>
+                    <rect x="166" y="120" width="28" height="60" rx="6" fill="#1E293B"/>
+                    <rect x="194" y="138" width="28" height="16" rx="4" fill="#F97316"/>
+                    <circle cx="180" cy="75" r="46" fill="#1E293B"/>
+                    <circle cx="180" cy="75" r="35" fill="#FFFFFF"/>
+                    <line x1="180" y1="75" x2="202" y2="55" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+                    <text x="180" y="42" font-family="sans-serif" font-size="8" font-weight="bold" fill="#FACC15" text-anchor="middle">CLEAN FILTER</text>
+                    <text x="180" y="22" font-family="sans-serif" font-size="13" font-weight="bold" fill="#991B1B" text-anchor="middle">PURGE SUR LE CÔTÉ (1/4 TOUR VALVE ORANGE)</text>
+                </svg>
+            `),
+            coffret_robot_zebulon: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#E2E8F0"/>
+                    <rect x="65" y="25" width="230" height="170" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3"/>
+                    <text x="180" y="54" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0F172A" text-anchor="middle">ROBOT ZÉBULON &amp; SPOTS</text>
+                    <rect x="90" y="75" width="80" height="90" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+                    <text x="130" y="96" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1E40AF" text-anchor="middle">ROBOT</text>
+                    <text x="130" y="116" font-family="sans-serif" font-size="11" font-weight="bold" fill="#16A34A" text-anchor="middle">AUTO 19h-21h</text>
+                    <text x="130" y="136" font-family="sans-serif" font-size="11" font-weight="bold" fill="#DC2626" text-anchor="middle">0 = ARRÊT</text>
+                    <rect x="190" y="75" width="80" height="90" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                    <text x="230" y="96" font-family="sans-serif" font-size="11" font-weight="bold" fill="#92400E" text-anchor="middle">ÉCLAIRAGE</text>
+                    <circle cx="230" cy="126" r="14" fill="#FBBF24"/>
+                    <text x="230" y="154" font-family="sans-serif" font-size="10" font-weight="bold" fill="#78350F" text-anchor="middle">ARRÊT AU DÉPART</text>
+                </svg>
+            `),
+            regulateur_ph_caron: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#F2F6F3"/>
+                    <rect x="85" y="25" width="190" height="170" rx="18" fill="#FFFFFF" stroke="#64748B" stroke-width="3"/>
+                    <rect x="115" y="48" width="130" height="52" rx="8" fill="#0F172A"/>
+                    <text x="180" y="83" font-family="monospace" font-size="26" font-weight="bold" fill="#4ADE80" text-anchor="middle">pH 7.3</text>
+                    <rect x="195" y="116" width="44" height="32" rx="8" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                    <text x="217" y="138" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="middle">&gt;</text>
+                    <text x="150" y="136" font-family="sans-serif" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">Cible: 7.1-7.4</text>
+                    <text x="180" y="178" font-family="sans-serif" font-size="11" font-weight="bold" fill="#B3593E" text-anchor="middle">Si AL clignote : appuyer sur &gt;</text>
+                </svg>
+            `),
+            cadenas_code: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#FAF8F5"/>
+                    <path d="M145 85 V60 A35 35 0 0 1 215 60 V85" fill="none" stroke="#64748B" stroke-width="12" stroke-linecap="round"/>
+                    <rect x="125" y="82" width="110" height="95" rx="16" fill="#D97706" stroke="#92400E" stroke-width="3"/>
+                    <rect x="142" y="110" width="76" height="34" rx="8" fill="#FFFBEB"/>
+                    <text x="180" y="133" font-family="monospace" font-size="18" font-weight="bold" fill="#78350F" text-anchor="middle">CODE</text>
+                    <text x="180" y="202" font-family="sans-serif" font-size="12" font-weight="bold" fill="#4A4235" text-anchor="middle">Portail: 190 • Citerne: 1908 • Pool House: 3973</text>
+                </svg>
+            `),
+            interrupteur_citerne: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#EFF8FB"/>
+                    <rect x="40" y="20" width="280" height="24" rx="4" fill="#92400E"/>
+                    <text x="180" y="36" font-family="sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">SOUS LE TOIT (NIVEAU TUYAU D'EAU)</text>
+                    <!-- Interrupteur Gauche : Spot -->
+                    <rect x="90" y="75" width="65" height="80" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/>
+                    <rect x="112" y="98" width="20" height="34" rx="4" fill="#CBD5E1"/>
+                    <text x="122" y="176" font-family="sans-serif" font-size="12" font-weight="bold" fill="#475569" text-anchor="middle">Gauche : Spot</text>
+                    <!-- Interrupteur Droite : Pompe -->
+                    <rect x="205" y="75" width="65" height="80" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="3"/>
+                    <rect x="227" y="98" width="20" height="34" rx="4" fill="#0284C7"/>
+                    <text x="237" y="176" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0369A1" text-anchor="middle">Droite : POMPE</text>
+                    <text x="180" y="204" font-family="sans-serif" font-size="12" font-weight="bold" fill="#DC2626" text-anchor="middle">Impératif : éteindre après chaque usage (OFF)</text>
+                </svg>
+            `),
+            bbq_grill: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#FEF3C7"/>
+                    <path d="M110 105 H250 L235 155 H125 Z" fill="#1E293B"/>
+                    <line x1="135" y1="155" x2="120" y2="195" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="225" y1="155" x2="240" y2="195" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="105" y1="100" x2="255" y2="100" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M150 85 Q145 70 155 58 M180 85 Q175 68 185 55 M210 85 Q205 70 215 58" stroke="#EA580C" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <text x="180" y="32" font-family="sans-serif" font-size="14" font-weight="bold" fill="#9A3412" text-anchor="middle">ZONE BBQ • GRILLE, GAZ &amp; HOUSSE</text>
+                </svg>
+            `),
+            cuisine_ete_illust: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#FDF5F2"/>
+                    <rect x="65" y="95" width="230" height="85" rx="10" fill="#E6DEC8" stroke="#A67C52" stroke-width="3"/>
+                    <rect x="85" y="105" width="85" height="65" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+                    <line x1="85" y1="135" x2="170" y2="135" stroke="#94A3B8" stroke-width="2"/>
+                    <text x="127" y="124" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0284C7" text-anchor="middle">FRIGO</text>
+                    <path d="M225 95 V75 A10 10 0 0 1 245 75 V82" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="200" y="95" width="65" height="12" rx="3" fill="#CBD5E1"/>
+                    <text x="180" y="34" font-family="sans-serif" font-size="14" font-weight="bold" fill="#8F442E" text-anchor="middle">CUISINE D'ÉTÉ • EAU &amp; RÉFRIGÉRATEUR</text>
+                </svg>
+            `),
+            batiment_pierre: svgToDataUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+                    <rect width="360" height="220" fill="#F3EFE6"/>
+                    <polygon points="180,35 75,105 285,105" fill="#B3593E"/>
+                    <rect x="95" y="105" width="170" height="85" rx="6" fill="#E6DEC8" stroke="#A67C52" stroke-width="3"/>
+                    <rect x="162" y="135" width="36" height="55" rx="4" fill="#704B28"/>
+                    <rect x="115" y="125" width="28" height="28" rx="4" fill="#5C836B"/>
+                    <rect x="217" y="125" width="28" height="28" rx="4" fill="#5C836B"/>
+                    <text x="180" y="210" font-family="sans-serif" font-size="12" font-weight="bold" fill="#4A4235" text-anchor="middle">Domaine de Narthiac</text>
+                </svg>
+            `)
+        };
+
+        /**
+         * 2. LES 9 BÂTIMENTS / ZONES DEMANDÉS (SANS ARTICLES)
+         */
+        const ZONES = [
+            { id: 'maison', label: 'Maison', icon: '🏠', badgeBg: 'bg-pierre-100 text-pierre-900', borderAccent: 'border-pierre-300' },
+            { id: 'piscine', label: 'Piscine', icon: '🏊', badgeBg: 'bg-piscine-100 text-piscine-700', borderAccent: 'border-piscine-200' },
+            { id: 'poolhouse', label: 'Pool House', icon: '🛖', badgeBg: 'bg-sauge-100 text-sauge-700', borderAccent: 'border-sauge-200' },
+            { id: 'bergerie', label: 'Borgerie', icon: '🐑', badgeBg: 'bg-pierre-100 text-pierre-800', borderAccent: 'border-pierre-200' },
+            { id: 'citerne', label: 'Citerne', icon: '💧', badgeBg: 'bg-piscine-50 text-piscine-700', borderAccent: 'border-piscine-200' },
+            { id: 'grange', label: 'Grange', icon: '🚜', badgeBg: 'bg-amber-50 text-amber-900', borderAccent: 'border-amber-200' },
+            { id: 'bbq', label: 'Zone BBQ', icon: '🔥', badgeBg: 'bg-amber-100 text-amber-900', borderAccent: 'border-amber-300' },
+            { id: 'cuisine_ete', label: "Cuisine d'été", icon: '🍳', badgeBg: 'bg-terracotta-100 text-terracotta-700', borderAccent: 'border-terracotta-200' },
+            { id: 'exterieurs', label: 'Extérieurs', icon: '🌳', badgeBg: 'bg-sauge-50 text-sauge-700', borderAccent: 'border-sauge-200' }
+        ];
+
+        /**
+         * 3. CONTENU EXHAUSTIF PRÉ-REMPLI ISSU DE LA NOTICE
+         */
+        const DEFAULT_TASKS = [
+            // ================= MAISON =================
+            {
+                id: 'arr-mai-1',
+                mode: 'arrivee',
+                zone: 'maison',
+                title: 'Ouvrir l’arrivée d’eau dans la cave',
+                desc: 'Au fond de la cave : ouvrir d’abord le robinet bleu, puis tourner la vanne rouge DOUCEMENT pour laisser monter la pression (surtout pas d’un coup rapide).',
+                photo: ILLUSTRATIONS.vannes_eau_cave,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-mai-2',
+                mode: 'arrivee',
+                zone: 'maison',
+                title: 'Allumer l’eau chaude sur le thermostat',
+                desc: 'Sur le thermostat à droite de l’escalier : accueil → 1er signe à gauche → tourner la molette jusqu’à « Eau chaude sanitaire » → cliquer → flèche retour.',
+                photo: ILLUSTRATIONS.thermostat_mural,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-mai-3',
+                mode: 'arrivee',
+                zone: 'maison',
+                title: 'Débrancher la caméra et brancher la multiprise blanche',
+                desc: 'Débrancher la prise de la caméra du mur et brancher la multiprise blanche à la place pour alimenter la TV.',
+                photo: ILLUSTRATIONS.camera_multiprise,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-mai-4',
+                mode: 'arrivee',
+                zone: 'maison',
+                title: 'Ouvrir le robinet du gaz',
+                desc: 'Ouvrir le robinet du gaz. S’il n’y a pas de gaz en sortie, appuyer fort sur le petit bouton au niveau du détendeur.',
+                photo: ILLUSTRATIONS.gaz_detendeur,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-mai-1',
+                mode: 'depart',
+                zone: 'maison',
+                title: 'Ouvrir toutes les portes des étages',
+                desc: 'Laisser toutes les portes intérieures des étages ouvertes pour la ventilation.',
+                photo: ILLUSTRATIONS.batiment_pierre,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-mai-2',
+                mode: 'depart',
+                zone: 'maison',
+                title: 'Fermer tous les volets',
+                desc: 'Fermer et verrouiller tous les volets et fenêtres de la maison.',
+                photo: ILLUSTRATIONS.batiment_pierre,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-mai-3',
+                mode: 'depart',
+                zone: 'maison',
+                title: 'Éteindre l’eau chaude sur le thermostat',
+                desc: 'Sur le thermostat au mur à droite de l’escalier, couper la production d’eau chaude sanitaire.',
+                photo: ILLUSTRATIONS.thermostat_mural,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-mai-4',
+                mode: 'depart',
+                zone: 'maison',
+                title: 'Fermer le gaz',
+                desc: 'Fermer complètement le robinet d’arrivée du gaz.',
+                photo: ILLUSTRATIONS.gaz_detendeur,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-mai-5',
+                mode: 'depart',
+                zone: 'maison',
+                title: 'Rebrancher la caméra et l’orienter vers la cuisine',
+                desc: 'Débrancher la multiprise blanche, rebrancher la caméra au mur et tourner la tablette légèrement vers la cuisine.',
+                photo: ILLUSTRATIONS.camera_multiprise,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-mai-6',
+                mode: 'depart',
+                zone: 'maison',
+                title: 'Fermer l’eau de la cave et bien refermer la cave',
+                desc: 'Au fond de la cave : fermer la vanne rouge ET le robinet bleu, puis bien refermer la porte de la cave.',
+                photo: ILLUSTRATIONS.vannes_eau_cave,
+                completed: false,
+                custom: false
+            },
+
+            // ================= BORGERIE =================
+            {
+                id: 'arr-ber-1',
+                mode: 'arrivee',
+                zone: 'bergerie',
+                title: 'Ouvrir et aérer Borgerie, vérifier eau et électricité',
+                desc: 'Ouvrir les volets et fenêtres de Borgerie, contrôler le bon fonctionnement de l’eau et de l’électricité.',
+                photo: ILLUSTRATIONS.batiment_pierre,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-ber-1',
+                mode: 'depart',
+                zone: 'bergerie',
+                title: 'Fermer volets/fenêtres, couper appareils et verrouiller Borgerie',
+                desc: 'S’assurer que tous les volets et fenêtres sont fermés, les appareils débranchés/éteints et la porte verrouillée.',
+                photo: ILLUSTRATIONS.batiment_pierre,
+                completed: false,
+                custom: false
+            },
+
+            // ================= PISCINE =================
+            {
+                id: 'arr-pis-1',
+                mode: 'arrivee',
+                zone: 'piscine',
+                title: 'Décliper les 7 attaches du volet Abriblue et retirer la clé',
+                desc: 'Décliper impérativement les 7 attaches avant ouverture, ouvrir le volet puis retirer la clé (sécurité).',
+                photo: ILLUSTRATIONS.volet_abriblue,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-pis-2',
+                mode: 'arrivee',
+                zone: 'piscine',
+                title: 'Vérifier la filtration automatique Hydro Sud (8h00 - 21h00)',
+                desc: 'Contrôler que l’horloge programmable mécanique est réglée de 8h00 à 21h00 et l’interrupteur sur Automatique.',
+                photo: ILLUSTRATIONS.coffret_filtration_hydrosud,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-pis-3',
+                mode: 'arrivee',
+                zone: 'piscine',
+                title: 'Purger l’air du filtre (pompe en marche)',
+                desc: 'Pompe en marche : se placer SUR LE CÔTÉ du filtre (pas en face), tourner 1/4 de tour à droite la valve orange jusqu’au jet d’eau puis refermer.',
+                photo: ILLUSTRATIONS.manometre_purge_filtre,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-pis-4',
+                mode: 'arrivee',
+                zone: 'piscine',
+                title: 'Nettoyer les skimmers',
+                desc: 'Vider et rincer les paniers des skimmers.',
+                photo: ILLUSTRATIONS.coffret_filtration_hydrosud,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-pis-5',
+                mode: 'arrivee',
+                zone: 'piscine',
+                title: 'Vérifier le taux de chlore avec une bandelette (1 à 3)',
+                desc: 'Bandelettes dans la niche extérieure : tremper au milieu de la piscine (OK entre 1 et 3 / 1ère marque légèrement violette).',
+                photo: ILLUSTRATIONS.electrolyseur_innowater,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-pis-6',
+                mode: 'arrivee',
+                zone: 'piscine',
+                title: 'Régler l’électrolyseur Innowater / Caron à 50% ou 70%',
+                desc: 'Ajuster avec les flèches ▲▼ selon le taux de chlore. Si trop bas : chlore choc en appuyant 3s sur ▲ puis 12h + OK. Vérifier l’absence de dépôt de sel blanc.',
+                photo: ILLUSTRATIONS.electrolyseur_innowater,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-pis-7',
+                mode: 'arrivee',
+                zone: 'piscine',
+                title: 'Mettre le robot Zébulon sur Automatique (19h-21h)',
+                desc: 'Sur le coffret Hydro Sud, basculer l’interrupteur du robot sur Automatique (tourne de 19h à 21h). Vider son sac tous les jours.',
+                photo: ILLUSTRATIONS.coffret_robot_zebulon,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-pis-1',
+                mode: 'depart',
+                zone: 'piscine',
+                title: 'Éteindre le robot Zébulon (position 0) et vider le sac',
+                desc: 'Basculer l’interrupteur du robot sur 0 et vider soigneusement son sac filtrant.',
+                photo: ILLUSTRATIONS.coffret_robot_zebulon,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-pis-2',
+                mode: 'depart',
+                zone: 'piscine',
+                title: 'Vérifier que les spots piscine sont sur Arrêt',
+                desc: 'S’assurer que l’interrupteur d’éclairage piscine est bien positionné sur Arrêt.',
+                photo: ILLUSTRATIONS.coffret_robot_zebulon,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-pis-3',
+                mode: 'depart',
+                zone: 'piscine',
+                title: 'Nettoyer les skimmers et le filtre de la pompe si encombré',
+                desc: 'Vider les paniers skimmers et vérifier le préfiltre de la pompe de filtration.',
+                photo: ILLUSTRATIONS.coffret_filtration_hydrosud,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-pis-4',
+                mode: 'depart',
+                zone: 'piscine',
+                title: 'Purger le filtre et bien refermer la valve orange',
+                desc: 'Purger l’air du filtre sur le côté et vérifier la fermeture complète de la valve orange.',
+                photo: ILLUSTRATIONS.manometre_purge_filtre,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-pis-5',
+                mode: 'depart',
+                zone: 'piscine',
+                title: 'Passer l’électrolyseur à 10% (volet fermé)',
+                desc: 'Avec les flèches ▲▼ de l’électrolyseur Innowater/Caron, descendre la production à 10%.',
+                photo: ILLUSTRATIONS.electrolyseur_innowater,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-pis-6',
+                mode: 'depart',
+                zone: 'piscine',
+                title: 'Fermer le volet Abriblue, remettre les 7 clips et retirer la clé',
+                desc: 'Fermer le volet, verrouiller solidement les 7 attaches de sécurité et retirer la clé.',
+                photo: ILLUSTRATIONS.volet_abriblue,
+                completed: false,
+                custom: false
+            },
+
+            // ================= LA POOL HOUSE =================
+            {
+                id: 'arr-ph-1',
+                mode: 'arrivee',
+                zone: 'poolhouse',
+                title: 'Ouvrir le cadenas de la Pool House (code 3973)',
+                desc: 'Composer le code 3973 pour ouvrir la Pool House.',
+                photo: ILLUSTRATIONS.cadenas_code,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-ph-2',
+                mode: 'arrivee',
+                zone: 'poolhouse',
+                title: 'Récupérer la clé du volet et le double des clés maison',
+                desc: 'Clé du volet piscine sur le meuble à l’entrée ; double des clés de la maison au-dessus de la dernière poutre côté filtre piscine.',
+                photo: ILLUSTRATIONS.volet_abriblue,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-ph-3',
+                mode: 'arrivee',
+                zone: 'poolhouse',
+                title: 'Vérifier le régulateur pH Caron (7.1 à 7.4)',
+                desc: 'Doit afficher entre 7.1 et 7.4. Si alarme AL clignote : appuyer sur >. Si persiste : secouer la tête de pompage dans le bidon pH- (attention acide !) ou remplacer le bidon.',
+                photo: ILLUSTRATIONS.regulateur_ph_caron,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-ph-1',
+                mode: 'depart',
+                zone: 'poolhouse',
+                title: 'Ranger la clé du volet piscine sur le meuble à l’entrée',
+                desc: 'Déposer la clé Abriblue à son emplacement habituel sur le meuble d’entrée.',
+                photo: ILLUSTRATIONS.volet_abriblue,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-ph-2',
+                mode: 'depart',
+                zone: 'poolhouse',
+                title: 'Ranger le double des clés maison au-dessus de la poutre',
+                desc: 'Replacer le double des clés de la maison au-dessus de la dernière poutre côté filtre piscine.',
+                photo: ILLUSTRATIONS.cadenas_code,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-ph-3',
+                mode: 'depart',
+                zone: 'poolhouse',
+                title: 'Vérifier le niveau du bidon pH-',
+                desc: 'Contrôler qu’il reste suffisamment de produit pH- (et noter le niveau dans le commentaire de la Pool House si besoin).',
+                photo: ILLUSTRATIONS.regulateur_ph_caron,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-ph-4',
+                mode: 'depart',
+                zone: 'poolhouse',
+                title: 'Fermer le cadenas de la Pool House (code 3973)',
+                desc: 'Bien verrouiller le cadenas de la Pool House avant de partir.',
+                photo: ILLUSTRATIONS.cadenas_code,
+                completed: false,
+                custom: false
+            },
+
+            // ================= LA CITERNE =================
+            {
+                id: 'arr-cit-1',
+                mode: 'arrivee',
+                zone: 'citerne',
+                title: 'Ouvrir le cadenas de la Citerne (code 1908)',
+                desc: 'Code du cadenas Citerne : 1908.',
+                photo: ILLUSTRATIONS.cadenas_code,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-cit-2',
+                mode: 'arrivee',
+                zone: 'citerne',
+                title: 'Repérer l’interrupteur extérieur de pompe (le plus à droite)',
+                desc: 'Sous le toit au niveau du tuyau d’eau : l’interrupteur le plus à droite commande la pompe (à éteindre impérativement après chaque usage).',
+                photo: ILLUSTRATIONS.interrupteur_citerne,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-cit-1',
+                mode: 'depart',
+                zone: 'citerne',
+                title: 'Vérifier que l’interrupteur de la pompe citerne est sur OFF',
+                desc: 'Contrôler que l’interrupteur extérieur le plus à droite sous le toit est bien coupé (OFF).',
+                photo: ILLUSTRATIONS.interrupteur_citerne,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-cit-2',
+                mode: 'depart',
+                zone: 'citerne',
+                title: 'Éteindre l’interrupteur du spot automatique (à gauche)',
+                desc: 'Couper l’interrupteur de gauche commandant le spot extérieur de la citerne.',
+                photo: ILLUSTRATIONS.interrupteur_citerne,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-cit-3',
+                mode: 'depart',
+                zone: 'citerne',
+                title: 'Fermer le cadenas de la citerne (code 1908)',
+                desc: 'Verrouiller le cadenas de la citerne.',
+                photo: ILLUSTRATIONS.cadenas_code,
+                completed: false,
+                custom: false
+            },
+
+            // ================= LA GRANGE =================
+            {
+                id: 'arr-gra-1',
+                mode: 'arrivee',
+                zone: 'grange',
+                title: 'Ouvrir et aérer la Grange si besoin, vérifier le matériel',
+                desc: 'Ouvrir les portes de la grange pour aérer et sortir le mobilier ou matériel nécessaire.',
+                photo: ILLUSTRATIONS.batiment_pierre,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-gra-1',
+                mode: 'depart',
+                zone: 'grange',
+                title: 'Vérifier que tout le matériel est rangé et fermer la grange',
+                desc: 'Rentrer le matériel extérieur et verrouiller solidement la grange.',
+                photo: ILLUSTRATIONS.batiment_pierre,
+                completed: false,
+                custom: false
+            },
+
+            // ================= ZONE BBQ =================
+            {
+                id: 'arr-bbq-1',
+                mode: 'arrivee',
+                zone: 'bbq',
+                title: 'Retirer la housse de protection du barbecue',
+                desc: 'Plier et ranger la housse au sec dans la Pool House ou la Grange pendant le séjour.',
+                photo: ILLUSTRATIONS.bbq_grill,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-bbq-2',
+                mode: 'arrivee',
+                zone: 'bbq',
+                title: 'Vérifier le niveau de gaz/charbon et nettoyer la grille',
+                desc: 'Contrôler le raccordement et la bouteille de gaz (ou le stock de charbon), et brosser la grille avant la première utilisation.',
+                photo: ILLUSTRATIONS.bbq_grill,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-bbq-1',
+                mode: 'depart',
+                zone: 'bbq',
+                title: 'Fermer la bouteille de gaz et nettoyer les grilles refroidies',
+                desc: 'S’assurer que le robinet de la bouteille de gaz est bien fermé, vider les cendres froides le cas échéant et brosser les grilles.',
+                photo: ILLUSTRATIONS.bbq_grill,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-bbq-2',
+                mode: 'depart',
+                zone: 'bbq',
+                title: 'Remettre la housse de protection sur le barbecue froid',
+                desc: 'Attendre le refroidissement complet avant de replacer et attacher la housse de protection.',
+                photo: ILLUSTRATIONS.bbq_grill,
+                completed: false,
+                custom: false
+            },
+
+            // ================= CUISINE D'ÉTÉ =================
+            {
+                id: 'arr-cui-1',
+                mode: 'arrivee',
+                zone: 'cuisine_ete',
+                title: 'Ouvrir l’arrivée d’eau extérieure de la cuisine d’été',
+                desc: 'Ouvrir le robinet d’alimentation de l’évier extérieur si celui-ci était isolé.',
+                photo: ILLUSTRATIONS.cuisine_ete_illust,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-cui-2',
+                mode: 'arrivee',
+                zone: 'cuisine_ete',
+                title: 'Brancher le réfrigérateur d’appoint et sortir les ustensiles',
+                desc: 'Brancher la prise du réfrigérateur extérieur, vérifier le thermostat et installer les torchons et ustensiles.',
+                photo: ILLUSTRATIONS.cuisine_ete_illust,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-cui-1',
+                mode: 'depart',
+                zone: 'cuisine_ete',
+                title: 'Vider, nettoyer et débrancher le réfrigérateur (porte entrouverte)',
+                desc: 'Ne rien laisser dans le frigo d’appoint, le débrancher et caler la porte entrouverte pour éviter toute odeur ou moisissure.',
+                photo: ILLUSTRATIONS.cuisine_ete_illust,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-cui-2',
+                mode: 'depart',
+                zone: 'cuisine_ete',
+                title: 'Couper l’eau extérieure et rentrer les coussins et torchons',
+                desc: 'Fermer l’arrivée d’eau de la cuisine d’été, nettoyer le plan de travail et mettre les textiles à l’abri dans la maison.',
+                photo: ILLUSTRATIONS.cuisine_ete_illust,
+                completed: false,
+                custom: false
+            },
+
+            // ================= LES EXTÉRIEURS =================
+            {
+                id: 'arr-ext-1',
+                mode: 'arrivee',
+                zone: 'exterieurs',
+                title: 'Ouvrir le cadenas du portail (code 190)',
+                desc: 'Composer le code 190 pour ouvrir le portail d’entrée.',
+                photo: ILLUSTRATIONS.cadenas_code,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'arr-ext-2',
+                mode: 'arrivee',
+                zone: 'exterieurs',
+                title: 'Faire le tour des extérieurs et vérifier les luminaires',
+                desc: 'Inspecter les abords de la propriété et vérifier l’éclairage extérieur.',
+                photo: ILLUSTRATIONS.batiment_pierre,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-ext-1',
+                mode: 'depart',
+                zone: 'exterieurs',
+                title: 'Vérifier l’extinction des éclairages extérieurs',
+                desc: 'S’assurer qu’aucun luminaire extérieur ne reste allumé.',
+                photo: ILLUSTRATIONS.batiment_pierre,
+                completed: false,
+                custom: false
+            },
+            {
+                id: 'dep-ext-2',
+                mode: 'depart',
+                zone: 'exterieurs',
+                title: 'Fermer tous les cadenas (Pool house 3973, Citerne 1908, Portail 190)',
+                desc: 'Dernier contrôle avant le départ : Pool house (3973), Citerne (1908) et Portail principal (190).',
+                photo: ILLUSTRATIONS.cadenas_code,
+                completed: false,
+                custom: false
+            }
+        ];
+
+        /**
+         * 4. ÉTAT GLOBAL & PERSISTANCE LOCALSTORAGE (V3 avec 9 bâtiments et commentaires)
+         */
+        const STORAGE_KEY = 'narthiac_checklist_v3';
+        let state = {
+            mode: 'arrivee',        // 'arrivee' | 'depart'
+            zoneFilter: 'all',      // 'all' ou l'un des 9 ids de ZONES
+            statusFilter: 'all',    // 'all' | 'todo' | 'done'
+            tasks: [],
+            zoneComments: {}        // { maison: { text: "...", updatedAt: "..." }, ... }
+        };
+
+        let editingCommentZones = {}; // Suivi des zones dont le commentaire est en cours d'édition
+        let activePhotoTaskId = null;
+        let pendingDeleteTaskId = null;
+        let taskFormPhotoBase64 = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('narthiac_checklist_v2');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.tasks) && parsed.tasks.length > 0) {
+                        const existingIds = new Set(parsed.tasks.map(t => t.id));
+                        const mergedTasks = [...parsed.tasks];
+                        // Garantir la présence des nouvelles zones (BBQ, Cuisine d'été) et harmoniser Borgerie
+                        DEFAULT_TASKS.forEach(defTask => {
+                            if (!existingIds.has(defTask.id)) {
+                                mergedTasks.push(JSON.parse(JSON.stringify(defTask)));
+                            }
+                        });
+                        mergedTasks.forEach(t => {
+                            if (t.zone === 'bergerie' && !t.custom) {
+                                t.title = t.title.replace(/la Bergerie/gi, 'Borgerie').replace(/Bergerie/gi, 'Borgerie');
+                                if (t.desc) {
+                                    t.desc = t.desc.replace(/la Bergerie/gi, 'Borgerie').replace(/Bergerie/gi, 'Borgerie');
+                                }
+                            }
+                        });
+                        state = {
+                            mode: parsed.mode || 'arrivee',
+                            zoneFilter: parsed.zoneFilter || 'all',
+                            statusFilter: parsed.statusFilter || 'all',
+                            tasks: mergedTasks,
+                            zoneComments: parsed.zoneComments || {}
+                        };
+                        saveState();
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Chargement des données par défaut.', e);
+            }
+            state.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+            state.zoneComments = {};
+            saveState();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('Stockage plein : essayez une photo plus légère.', '⚠️');
+            }
+        }
+
+        /**
+         * 5. COMPRESSION AUTOMATIQUE DES IMAGES UPLOADÉES (Base64 optimisé)
+         */
+        function compressImageToBase64(file, maxWidth = 720, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /**
+         * 6. NAVIGATION & FILTRES
+         */
+        function setMode(newMode) {
+            state.mode = newMode;
+            saveState();
+            renderApp();
+        }
+
+        function setZoneFilter(zoneId) {
+            state.zoneFilter = zoneId;
+            saveState();
+            renderApp();
+        }
+
+        function setStatusFilter(status) {
+            state.statusFilter = status;
+            saveState();
+            renderApp();
+        }
+
+        function toggleTodoOnly() {
+            state.statusFilter = state.statusFilter === 'todo' ? 'all' : 'todo';
+            saveState();
+            renderApp();
+        }
+
+        function toggleTask(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.completed = !task.completed;
+            saveState();
+            renderApp();
+
+            if (task.completed) {
+                const modeTasks = state.tasks.filter(t => t.mode === state.mode);
+                const remaining = modeTasks.filter(t => !t.completed).length;
+                if (remaining === 0) {
+                    showToast('Félicitations ! Toutes les étapes sont terminées 🎉', '🏆');
+                }
+            }
+        }
+
+        /**
+         * 7. GESTION DES COMMENTAIRES FINAUX PERSISTANTS PAR BÂTIMENT
+         */
+        function toggleEditZoneComment(zoneId) {
+            editingCommentZones[zoneId] = !editingCommentZones[zoneId];
+            renderApp();
+            if (editingCommentZones[zoneId]) {
+                setTimeout(() => {
+                    const textarea = document.getElementById(`comment-input-${zoneId}`);
+                    if (textarea) textarea.focus();
+                }, 40);
+            }
+        }
+
+        function saveZoneComment(zoneId) {
+            const textarea = document.getElementById(`comment-input-${zoneId}`);
+            if (!textarea) return;
+            const text = textarea.value.trim();
+
+            if (text === '') {
+                delete state.zoneComments[zoneId];
+            } else {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('fr-FR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                state.zoneComments[zoneId] = {
+                    text,
+                    updatedAt: dateStr
+                };
+            }
+
+            editingCommentZones[zoneId] = false;
+            saveState();
+            renderApp();
+            showToast('Note de suivi enregistrée pour ce bâtiment !', '📝');
+        }
+
+        /**
+         * 8. RENDU GLOBAL DE L'APPLICATION
+         */
+        function renderApp() {
+            // 1. Boutons Arrivée vs Départ
+            const btnArr = document.getElementById('btn-mode-arrivee');
+            const btnDep = document.getElementById('btn-mode-depart');
+
+            if (state.mode === 'arrivee') {
+                btnArr.className = 'flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base transition bg-sauge-600 text-white shadow-sm';
+                btnDep.className = 'flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base transition bg-transparent text-pierre-800 hover:bg-pierre-100';
+            } else {
+                btnDep.className = 'flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base transition bg-chene-600 text-white shadow-sm';
+                btnArr.className = 'flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base transition bg-transparent text-pierre-800 hover:bg-pierre-100';
+            }
+
+            // 2. Progression globale du mode actif
+            const modeTasks = state.tasks.filter(t => t.mode === state.mode);
+            const totalCount = modeTasks.length;
+            const doneCount = modeTasks.filter(t => t.completed).length;
+            const todoCount = totalCount - doneCount;
+            const percent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+            document.getElementById('progress-title').textContent =
+                state.mode === 'arrivee' ? 'Progression de l’ouverture (Arrivée)' : 'Progression de la fermeture (Départ)';
+            document.getElementById('progress-subtitle').textContent =
+                `${doneCount} sur ${totalCount} action${totalCount > 1 ? 's' : ''} effectuée${doneCount > 1 ? 's' : ''}`;
+
+            const percentBadge = document.getElementById('progress-percent');
+            percentBadge.textContent = `${percent}%`;
+            percentBadge.className = percent === 100
+                ? 'text-lg font-extrabold px-3 py-1 rounded-xl bg-sauge-600 text-white badge-done'
+                : 'text-lg font-extrabold px-3 py-1 rounded-xl bg-sauge-100 text-sauge-700';
+
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = `${percent}%`;
+            progressBar.className = state.mode === 'arrivee'
+                ? 'h-full bg-sauge-500 transition-all duration-500 rounded-full'
+                : 'h-full bg-chene-500 transition-all duration-500 rounded-full';
+
+            // 3. Compteurs et boutons filtres
+            document.getElementById('count-all').textContent = totalCount;
+            document.getElementById('count-todo').textContent = todoCount;
+            document.getElementById('count-done').textContent = doneCount;
+
+            document.getElementById('filter-todo').className =
+                state.statusFilter === 'todo'
+                    ? 'px-4 py-2.5 rounded-xl text-sm font-bold transition border bg-amber-600 text-white border-amber-600 shadow-xs flex items-center gap-2'
+                    : 'px-4 py-2.5 rounded-xl text-sm font-bold transition border bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 flex items-center gap-2';
+
+            document.getElementById('filter-all').className =
+                state.statusFilter === 'all'
+                    ? 'px-3.5 py-2.5 rounded-xl text-sm font-bold transition border bg-pierre-900 text-white border-pierre-900 shadow-xs'
+                    : 'px-3.5 py-2.5 rounded-xl text-sm font-semibold transition border bg-pierre-50 text-pierre-800 border-pierre-200 hover:bg-pierre-100';
+
+            document.getElementById('filter-done').className =
+                state.statusFilter === 'done'
+                    ? 'px-3.5 py-2.5 rounded-xl text-sm font-bold transition border bg-sauge-600 text-white border-sauge-600 shadow-xs flex items-center gap-1.5'
+                    : 'px-3.5 py-2.5 rounded-xl text-sm font-semibold transition border bg-sauge-50/70 text-sauge-900 border-sauge-200 hover:bg-sauge-100/70 flex items-center gap-1.5';
+
+            // 4. Grille complète des 9 bâtiments sans aucun défilement horizontal + bouton "Tout voir (9 zones)"
+            const btnZoneAll = document.getElementById('btn-zone-all');
+            if (btnZoneAll) {
+                const totalRemainingAll = modeTasks.filter(t => !t.completed).length;
+                btnZoneAll.innerHTML = `📋 Tout voir (9 zones) <span class="ml-1 opacity-80">(${doneCount}/${totalCount})</span>`;
+                btnZoneAll.className = state.zoneFilter === 'all'
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer bg-piscine-600 text-white border-piscine-600 shadow-2xs'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer bg-pierre-100 text-pierre-800 border-pierre-200 hover:bg-pierre-200';
+            }
+
+            const zoneTabsEl = document.getElementById('zone-tabs');
+            zoneTabsEl.innerHTML = ZONES.map(z => {
+                const zTasks = modeTasks.filter(t => t.zone === z.id);
+                const zDone = zTasks.filter(t => t.completed).length;
+                const zTotal = zTasks.length;
+                const isAllDone = zTotal > 0 && zDone === zTotal;
+                const isSelected = state.zoneFilter === z.id;
+                const hasComment = Boolean(state.zoneComments[z.id]?.text);
+
+                const baseClasses = 'relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border transition cursor-pointer select-none min-w-0';
+                const stateClasses = isSelected
+                    ? 'bg-piscine-600 text-white border-piscine-600 shadow-sm ring-2 ring-piscine-200'
+                    : isAllDone
+                        ? 'bg-sauge-50/80 text-pierre-900 border-sauge-200 hover:bg-sauge-100/80'
+                        : 'bg-pierre-50/60 text-pierre-900 border-pierre-200 hover:bg-pierre-100';
+
+                const badgeClasses = isSelected
+                    ? 'bg-white/25 text-white'
+                    : isAllDone
+                        ? 'bg-sauge-600 text-white'
+                        : 'bg-amber-100 text-amber-900';
+
+                return `
+                    <button type="button" onclick="setZoneFilter('${z.id}')" class="${baseClasses} ${stateClasses}" title="${escapeHtml(z.label)} (${zDone}/${zTotal})">
+                        ${hasComment ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ring-2 ring-white ${isSelected ? 'bg-amber-300' : 'bg-terracotta-500'}" title="Note de suivi enregistrée"></span>` : ''}
+                        <span class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-sm sm:text-base leading-none shrink-0">${z.icon}</span>
+                            <span class="text-xs font-bold leading-tight truncate">${escapeHtml(z.label)}</span>
+                        </span>
+                        <span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${badgeClasses}">
+                            ${isAllDone ? `✓${zDone}/${zTotal}` : `${zDone}/${zTotal}`}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            // 5. Rendu des bâtiments avec barre de progression, actions, bouton "+ Ajouter" et commentaire final
+            const container = document.getElementById('checklist-container');
+            const zonesToRender = state.zoneFilter === 'all'
+                ? ZONES
+                : ZONES.filter(z => z.id === state.zoneFilter);
+
+            let renderedSectionsHtml = '';
+            let totalVisibleCards = 0;
+
+            zonesToRender.forEach(zone => {
+                const allZoneTasks = modeTasks.filter(t => t.zone === zone.id);
+                const visibleZoneTasks = allZoneTasks.filter(t => {
+                    if (state.statusFilter === 'todo') return !t.completed;
+                    if (state.statusFilter === 'done') return t.completed;
+                    return true;
+                });
+
+                // Si le filtre "actions restantes" est actif et que cette zone est 100% terminée,
+                // on la masque en vue globale pour ne montrer que ce qu'il reste à faire
+                if (state.statusFilter !== 'all' && visibleZoneTasks.length === 0 && state.zoneFilter === 'all') {
+                    return;
+                }
+
+                totalVisibleCards += visibleZoneTasks.length;
+
+                const zoneTotal = allZoneTasks.length;
+                const zoneDone = allZoneTasks.filter(t => t.completed).length;
+                const zoneRemaining = zoneTotal - zoneDone;
+                const zonePercent = zoneTotal > 0 ? Math.round((zoneDone / zoneTotal) * 100) : 100;
+                const zoneCompleted = zoneTotal > 0 && zoneRemaining === 0;
+
+                const cardsHtml = visibleZoneTasks.map(task => renderTaskCard(task)).join('');
+                const commentBlockHtml = renderZoneCommentBlock(zone);
+
+                renderedSectionsHtml += `
+                    <section class="bg-white/75 rounded-3xl p-4 sm:p-5 border border-pierre-200 shadow-2xs space-y-4">
+                        <!-- En-tête du bâtiment avec mini barre de progression -->
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-2xl sm:text-3xl">${zone.icon}</span>
+                                    <div>
+                                        <h3 class="font-serif text-lg sm:text-xl font-bold text-pierre-900">${zone.label}</h3>
+                                        <p class="text-xs text-pierre-800/75">${zoneDone}/${zoneTotal} action${zoneTotal > 1 ? 's' : ''} validée${zoneDone > 1 ? 's' : ''}</p>
+                                    </div>
+                                </div>
+                                ${zoneCompleted
+                                    ? `<span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-sauge-600 text-white shadow-2xs badge-done">✓ Bâtiment prêt</span>`
+                                    : `<span class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">${zoneRemaining} restante${zoneRemaining > 1 ? 's' : ''}</span>`
+                                }
+                            </div>
+                            <div class="w-full h-2 bg-pierre-100 rounded-full overflow-hidden">
+                                <div class="h-full ${zoneCompleted ? 'bg-sauge-500' : 'bg-piscine-500'} transition-all duration-300 rounded-full" style="width: ${zonePercent}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Liste des actions du bâtiment -->
+                        ${visibleZoneTasks.length > 0 ? `
+                            <div class="grid grid-cols-1 gap-3">
+                                ${cardsHtml}
+                            </div>
+                        ` : `
+                            <div class="bg-pierre-50 rounded-2xl p-4 text-center text-sm text-pierre-800/75 border border-pierre-200/70">
+                                Aucune action dans ce filtre pour <strong>${zone.label}</strong>.
+                            </div>
+                        `}
+
+                        <!-- Bouton dédié : + Ajouter une action — [Nom du bâtiment] -->
+                        <div>
+                            <button type="button" onclick="openTaskFormModal('${zone.id}')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-sauge-700 bg-sauge-50 hover:bg-sauge-100 border border-sauge-200 transition active:scale-98">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>+ Ajouter une action — ${zone.label}</span>
+                            </button>
+                        </div>
+
+                        <!-- Commentaire final persistant du bâtiment -->
+                        ${commentBlockHtml}
+                    </section>
+                `;
+            });
+
+            if (renderedSectionsHtml === '') {
+                const isTodoFilter = state.statusFilter === 'todo';
+                renderedSectionsHtml = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-pierre-200 shadow-xs space-y-3">
+                        <div class="text-4xl">${isTodoFilter ? '🎉' : '🔍'}</div>
+                        <h3 class="font-serif text-xl font-bold text-pierre-900">
+                            ${isTodoFilter ? 'Toutes les actions sont terminées !' : 'Aucune action à afficher ici'}
+                        </h3>
+                        <p class="text-sm text-pierre-800/80 max-w-md mx-auto">
+                            ${isTodoFilter
+                                ? 'Il ne reste plus aucune action à effectuer pour ce mode. Vous pouvez revoir l’ensemble de la liste ou vérifier les commentaires par bâtiment.'
+                                : 'Changez de filtre pour afficher toutes les étapes.'}
+                        </p>
+                        <button onclick="setStatusFilter('all')" class="mt-2 px-4 py-2.5 rounded-xl bg-pierre-100 hover:bg-pierre-200 text-sm font-bold text-pierre-900 transition">
+                            Afficher tous les bâtiments et toutes les actions
+                        </button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = renderedSectionsHtml;
+        }
+
+        function renderTaskCard(task) {
+            const hasPhoto = Boolean(task.photo);
+            const fallbackSvg = ILLUSTRATIONS.batiment_pierre;
+
+            return `
+                <article class="task-card ${task.completed ? 'completed' : 'bg-white border-pierre-200'} border rounded-2xl p-3.5 sm:p-4 shadow-2xs flex items-start gap-3.5 sm:gap-4">
+                    <!-- Case à cocher large et tactile -->
+                    <button
+                        type="button"
+                        onclick="toggleTask('${task.id}')"
+                        aria-label="${task.completed ? 'Marquer comme non fait' : 'Marquer comme fait'}"
+                        class="mt-0.5 w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer ${
+                            task.completed
+                                ? 'bg-sauge-600 border-sauge-600 text-white shadow-2xs'
+                                : 'bg-pierre-50 border-pierre-300 hover:border-sauge-500 text-transparent'
+                        }">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </button>
+
+                    <!-- Texte de l'action -->
+                    <div onclick="toggleTask('${task.id}')" class="flex-1 min-w-0 cursor-pointer select-none">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h4 class="font-bold text-base sm:text-lg leading-snug ${task.completed ? 'line-through text-pierre-800/60' : 'text-pierre-900'}">
+                                ${escapeHtml(task.title)}
+                            </h4>
+                            ${task.custom ? `<span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-piscine-100 text-piscine-700">Ajout famille</span>` : ''}
+                        </div>
+                        ${task.desc ? `
+                            <p class="mt-1 text-sm leading-relaxed ${task.completed ? 'text-pierre-800/50' : 'text-pierre-800/90'}">
+                                ${escapeHtml(task.desc)}
+                            </p>
+                        ` : ''}
+
+                        <!-- Barre d'outils sous le texte -->
+                        <div class="mt-2.5 flex flex-wrap items-center gap-2" onclick="event.stopPropagation()">
+                            <button type="button" onclick="openPhotoModal('${task.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-chene-700 hover:text-chene-600 bg-pierre-100 hover:bg-pierre-200 px-2.5 py-1.5 rounded-lg transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                </svg>
+                                <span>${hasPhoto ? 'Agrandir / Changer photo' : 'Ajouter une photo'}</span>
+                            </button>
+
+                            ${task.custom ? `
+                                <button type="button" onclick="openEditTaskModal('${task.id}')" class="inline-flex items-center gap-1 text-xs font-semibold text-piscine-700 hover:bg-piscine-50 px-2.5 py-1.5 rounded-lg transition">
+                                    <span>Modifier</span>
+                                </button>
+                                <button type="button" onclick="openDeleteConfirm('${task.id}')" class="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition">
+                                    <span>Supprimer</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Vignette photo / schéma cliquable en incrustation -->
+                    ${hasPhoto ? `
+                        <button type="button" onclick="openPhotoModal('${task.id}')" class="shrink-0 group relative w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden border border-pierre-200 bg-pierre-50 shadow-2xs focus:outline-none focus:ring-2 focus:ring-chene-500" title="Cliquer pour agrandir">
+                            <img src="${task.photo}" onerror="this.src='${fallbackSvg}'" alt="${escapeHtml(task.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200 ${task.completed ? 'opacity-65' : ''}">
+                            <span class="absolute bottom-1 right-1 bg-pierre-900/75 text-white p-1 rounded-md">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                                </svg>
+                            </span>
+                        </button>
+                    ` : ''}
+                </article>
+            `;
+        }
+
+        /**
+         * RENDU DU BLOC COMMENTAIRE FINAL PERSISTANT PAR BÂTIMENT
+         */
+        function renderZoneCommentBlock(zone) {
+            const commentData = state.zoneComments[zone.id];
+            const isEditing = Boolean(editingCommentZones[zone.id]);
+
+            if (isEditing) {
+                return `
+                    <div class="bg-pierre-100/90 border border-pierre-300 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label for="comment-input-${zone.id}" class="text-xs font-bold uppercase tracking-wider text-pierre-900 flex items-center gap-1.5">
+                                <span>📝</span>
+                                <span>Commentaire / Note de suivi — ${zone.label}</span>
+                            </label>
+                        </div>
+                        <textarea
+                            id="comment-input-${zone.id}"
+                            rows="3"
+                            placeholder="Ex: Bidon pH- à moitié plein, penser à racheter des bandelettes chlore, volet chambre est un peu dur..."
+                            class="w-full rounded-xl border border-pierre-300 bg-white px-3.5 py-2.5 text-sm text-pierre-900 focus:outline-none focus:ring-2 focus:ring-chene-500"
+                        >${commentData ? escapeHtml(commentData.text) : ''}</textarea>
+                        <div class="flex flex-wrap items-center justify-end gap-2">
+                            <button type="button" onclick="toggleEditZoneComment('${zone.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-pierre-800 bg-white hover:bg-pierre-200 border border-pierre-200 transition">
+                                Annuler
+                            </button>
+                            <button type="button" onclick="saveZoneComment('${zone.id}')" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-chene-600 hover:bg-chene-700 shadow-2xs transition">
+                                Enregistrer le commentaire
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (commentData && commentData.text) {
+                return `
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="space-y-1 flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-chene-700 flex items-center gap-1.5">
+                                    <span>📝</span>
+                                    <span>Note de suivi — ${zone.label}</span>
+                                </span>
+                                <span class="text-[11px] text-pierre-800/70 bg-white/80 px-2 py-0.5 rounded-md border border-amber-200/70">
+                                    Mis à jour le ${escapeHtml(commentData.updatedAt)}
+                                </span>
+                            </div>
+                            <p class="text-sm text-pierre-900 whitespace-pre-line leading-relaxed pt-0.5">${escapeHtml(commentData.text)}</p>
+                        </div>
+                        <button type="button" onclick="toggleEditZoneComment('${zone.id}')" class="shrink-0 self-start inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-chene-700 bg-white hover:bg-amber-100/70 border border-amber-300 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            <span>Modifier / Mettre à jour</span>
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="bg-pierre-50/90 border border-dashed border-pierre-300 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm text-pierre-800/75 flex items-center gap-2">
+                        <span>📝</span>
+                        <span>Commentaire / Note de suivi — <strong>${zone.label}</strong> (conservé entre les séjours)</span>
+                    </span>
+                    <button type="button" onclick="toggleEditZoneComment('${zone.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-chene-700 bg-white hover:bg-pierre-100 border border-pierre-300 transition">
+                        <span>+ Ajouter une note</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        /**
+         * 9. MODALES D'AJOUT / ÉDITION D'ACTION, PHOTO, RESET, BACKUP
+         */
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function openCodesModal() {
+            openModal('modal-codes');
+        }
+
+        function openBackupModal() {
+            openModal('modal-backup');
+        }
+
+        function copyCode(code, label) {
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Code ${label} (${code}) copié !`, '📋');
+            } catch (e) {
+                showToast(`Code ${label} : ${code}`, '🔑');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function resetPhotoPreviewBox(existingPhoto = null) {
+            const previewEl = document.getElementById('task-form-photo-preview');
+            if (existingPhoto) {
+                previewEl.innerHTML = `
+                    <img src="${existingPhoto}" class="h-24 w-auto rounded-xl object-cover shadow-2xs" alt="Aperçu">
+                    <span class="text-[11px] font-semibold text-sauge-700 mt-1.5">Photo enregistrée ✓ (cliquer pour remplacer)</span>
+                `;
+            } else {
+                previewEl.innerHTML = `
+                    <svg class="w-7 h-7 text-chene-600 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span class="text-xs font-semibold text-pierre-800">Prendre une photo ou choisir dans la galerie</span>
+                `;
+            }
+        }
+
+        function openTaskFormModal(preselectedZoneId = null) {
+            document.getElementById('form-task').reset();
+            document.getElementById('edit-task-id').value = '';
+            document.getElementById('task-form-mode').value = state.mode;
+
+            const targetZone = preselectedZoneId || (state.zoneFilter !== 'all' ? state.zoneFilter : 'maison');
+            document.getElementById('task-form-zone').value = targetZone;
+
+            const zoneObj = ZONES.find(z => z.id === targetZone);
+            document.getElementById('task-form-modal-title').textContent =
+                zoneObj ? `+ Ajouter une action — ${zoneObj.label}` : '+ Ajouter une action';
+
+            taskFormPhotoBase64 = null;
+            resetPhotoPreviewBox(null);
+            openModal('modal-task-form');
+        }
+
+        function openEditTaskModal(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            document.getElementById('edit-task-id').value = task.id;
+            document.getElementById('task-form-mode').value = task.mode;
+            document.getElementById('task-form-zone').value = task.zone;
+            document.getElementById('task-form-title').value = task.title;
+            document.getElementById('task-form-desc').value = task.desc || '';
+            document.getElementById('task-form-modal-title').textContent = 'Modifier l’action';
+
+            taskFormPhotoBase64 = task.photo || null;
+            resetPhotoPreviewBox(taskFormPhotoBase64);
+            openModal('modal-task-form');
+        }
+
+        async function previewTaskFormPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                taskFormPhotoBase64 = await compressImageToBase64(file);
+                resetPhotoPreviewBox(taskFormPhotoBase64);
+            } catch (e) {
+                showToast('Impossible de charger cette photo.', '⚠️');
+            }
+        }
+
+        function handleSaveTaskForm(event) {
+            event.preventDefault();
+            const editId = document.getElementById('edit-task-id').value;
+            const mode = document.getElementById('task-form-mode').value;
+            const zone = document.getElementById('task-form-zone').value;
+            const title = document.getElementById('task-form-title').value.trim();
+            const desc = document.getElementById('task-form-desc').value.trim();
+
+            if (!title) return;
+
+            if (editId) {
+                const existing = state.tasks.find(t => t.id === editId);
+                if (existing) {
+                    existing.mode = mode;
+                    existing.zone = zone;
+                    existing.title = title;
+                    existing.desc = desc;
+                    existing.photo = taskFormPhotoBase64;
+                }
+                showToast('Action mise à jour !', '✅');
+            } else {
+                state.tasks.push({
+                    id: 'custom-' + Date.now(),
+                    mode,
+                    zone,
+                    title,
+                    desc,
+                    photo: taskFormPhotoBase64 || null,
+                    completed: false,
+                    custom: true
+                });
+                showToast('Action ajoutée au bâtiment !', '✅');
+            }
+
+            state.mode = mode;
+            saveState();
+            closeModal('modal-task-form');
+            renderApp();
+        }
+
+        function openPhotoModal(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            activePhotoTaskId = taskId;
+            document.getElementById('photo-modal-title').textContent = task.title;
+            document.getElementById('photo-modal-caption').textContent = task.desc || '';
+            document.getElementById('photo-modal-img').src = task.photo || ILLUSTRATIONS.batiment_pierre;
+            openModal('modal-photo');
+        }
+
+        async function replaceTaskPhoto(event) {
+            const file = event.target.files[0];
+            if (!file || !activePhotoTaskId) return;
+            try {
+                const compressed = await compressImageToBase64(file);
+                const task = state.tasks.find(t => t.id === activePhotoTaskId);
+                if (task) {
+                    task.photo = compressed;
+                    saveState();
+                    document.getElementById('photo-modal-img').src = compressed;
+                    renderApp();
+                    showToast('Photo personnelle enregistrée !', '📸');
+                }
+            } catch (e) {
+                showToast('Erreur lors de la mise à jour de la photo.', '⚠️');
+            }
+            event.target.value = '';
+        }
+
+        function openResetConfirm() {
+            const modeName = state.mode === 'arrivee' ? 'l’Arrivée (Ouverture)' : 'le Départ (Fermeture)';
+            document.getElementById('reset-modal-desc').textContent =
+                `Toutes les cases cochées de ${modeName} seront remises à zéro pour le prochain séjour. Vos actions ajoutées, vos photos et les commentaires des bâtiments sont conservés.`;
+            openModal('modal-reset');
+        }
+
+        function confirmResetCurrentMode() {
+            state.tasks.forEach(t => {
+                if (t.mode === state.mode) {
+                    t.completed = false;
+                }
+            });
+            saveState();
+            closeModal('modal-reset');
+            renderApp();
+            showToast('Checklist réinitialisée pour le nouveau séjour !', '🔄');
+        }
+
+        function openDeleteConfirm(taskId) {
+            pendingDeleteTaskId = taskId;
+            openModal('modal-delete');
+        }
+
+        function confirmDeleteTask() {
+            if (!pendingDeleteTaskId) return;
+            state.tasks = state.tasks.filter(t => t.id !== pendingDeleteTaskId);
+            pendingDeleteTaskId = null;
+            saveState();
+            closeModal('modal-delete');
+            renderApp();
+            showToast('Action supprimée.', '🗑️');
+        }
+
+        /**
+         * 10. EXPORT / IMPORT JSON FAMILIAL
+         */
+        function exportBackupJSON() {
+            try {
+                const dataStr = JSON.stringify(state, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateTag = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `checklist-narthiac-${dateTag}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                closeModal('modal-backup');
+                showToast('Sauvegarde JSON téléchargée !', '⬇️');
+            } catch (e) {
+                showToast('Erreur lors de l’export.', '⚠️');
+            }
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.tasks)) {
+                        state = {
+                            mode: parsed.mode || 'arrivee',
+                            zoneFilter: parsed.zoneFilter || 'all',
+                            statusFilter: parsed.statusFilter || 'all',
+                            tasks: parsed.tasks,
+                            zoneComments: parsed.zoneComments || {}
+                        };
+                        saveState();
+                        closeModal('modal-backup');
+                        renderApp();
+                        showToast('Checklist familiale importée avec succès !', '✅');
+                    } else {
+                        showToast('Fichier JSON invalide.', '⚠️');
+                    }
+                } catch (err) {
+                    showToast('Impossible de lire ce fichier JSON.', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Toast notification
+        let toastTimeout = null;
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Fermeture des modales au clic extérieur
+        ['modal-codes', 'modal-task-form', 'modal-photo', 'modal-reset', 'modal-delete', 'modal-backup'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                if (e.target.id === id) closeModal(id);
+            });
+        });
+
+        // Initialisation
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderApp();
+        });
+    </script>
+</body>
+</html>
